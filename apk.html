@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Menabung Pribadi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(circle at 20% 20%, #2d1b69 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, #6a1b9a 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, #4a0e4e 0%, transparent 50%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1a0a2e, #0f0f23);
+            border-radius: 25px;
+            box-shadow: 
+                0 25px 50px rgba(106, 27, 154, 0.4),
+                0 0 100px rgba(138, 43, 226, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6a1b9a, #8a2be2, #9932cc);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255,255,255,0.03) 2px,
+                rgba(255,255,255,0.03) 4px
+            );
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+            font-weight: 900;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .tabs {
+            display: flex;
+            background: linear-gradient(90deg, #16213e, #1a0a2e);
+            border-bottom: 3px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.4s ease;
+            color: #b8b8ff;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab:hover {
+            background: rgba(138, 43, 226, 0.2);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.4), rgba(106, 27, 154, 0.4));
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 
+                inset 0 -4px 0 #8a2be2,
+                0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            background: linear-gradient(135deg, #0f0f23, #1a0a2e);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #2d1b69, #6a1b9a, #8a2be2);
+            color: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 
+                0 20px 40px rgba(106, 27, 154, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #8a2be2, #6a1b9a, #9932cc, #8a2be2);
+            border-radius: 22px;
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 30px 60px rgba(106, 27, 154, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .card .amount {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        h3 {
+            color: #e0e0ff;
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-shadow: 0 2px 15px rgba(138, 43, 226, 0.5);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: #e0e0ff;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.4s ease;
+            background: rgba(26, 26, 46, 0.8);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+
+        .form-group input::placeholder, .form-group textarea::placeholder {
+            color: #b8b8ff;
+            opacity: 0.7;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #8a2be2;
+            background: rgba(26, 26, 46, 0.95);
+            box-shadow: 
+                0 0 25px rgba(138, 43, 226, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #6a1b9a, #8a2be2, #9932cc);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.4s ease;
+            margin-right: 15px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 30px rgba(106, 27, 154, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 40px rgba(106, 27, 154, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc143c, #b91c3c, #8b0000);
+            box-shadow: 
+                0 10px 30px rgba(220, 20, 60, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 
+                0 15px 40px rgba(220, 20, 60, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .transaction-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            border-radius: 20px;
+            padding: 20px;
+            background: rgba(22, 33, 62, 0.3);
+            backdrop-filter: blur(15px);
+        }
+
+        .transaction-list::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .transaction-list::-webkit-scrollbar-track {
+            background: rgba(138, 43, 226, 0.2);
+            border-radius: 5px;
+        }
+
+        .transaction-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #6a1b9a, #8a2be2);
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(22, 33, 62, 0.7));
+            border-radius: 15px;
+            border-left: 5px solid;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .transaction-item:hover {
+            transform: translateX(8px) translateY(-2px);
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95), rgba(22, 33, 62, 0.85));
+            box-shadow: 0 10px 30px rgba(106, 27, 154, 0.4);
+            border-color: rgba(138, 43, 226, 0.6);
+        }
+
+        .transaction-item.income {
+            border-left-color: #00ff88;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .transaction-item.expense {
+            border-left-color: #ff4757;
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .transaction-info h4 {
+            margin-bottom: 10px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .transaction-info p {
+            color: #b8b8ff;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .transaction-amount {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .transaction-amount.positive {
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .transaction-amount.negative {
+            color: #ff4757;
+            text-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+        }
+
+        .progress-bar {
+            background: rgba(138, 43, 226, 0.3);
+            height: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #00ff88, #00c9ff, #8a2be2);
+            transition: width 0.8s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 2s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .goal-item {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(22, 33, 62, 0.7));
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goal-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6a1b9a, #8a2be2, #9932cc);
+        }
+
+        .goal-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(106, 27, 154, 0.5);
+            border-color: rgba(138, 43, 226, 0.7);
+        }
+
+        .goal-item h4 {
+            margin-bottom: 15px;
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .goal-item p {
+            color: #b8b8ff;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            position: relative;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.15);
+            border-color: rgba(0, 255, 136, 0.4);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .alert-error {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.15);
+            border-color: rgba(255, 71, 87, 0.4);
+            box-shadow: 0 5px 20px rgba(255, 71, 87, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b8b8ff;
+            font-size: 1.2rem;
+            padding: 60px 20px;
+            background: rgba(22, 33, 62, 0.3);
+            border-radius: 15px;
+            border: 2px dashed rgba(138, 43, 226, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                border-radius: 20px;
+            }
+
+            .header {
+                padding: 40px 25px;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 1 50%;
+                min-width: 140px;
+                padding: 18px 15px;
+                font-size: 15px;
+            }
+
+            .tab-content {
+                padding: 30px 25px;
+            }
+
+            .card {
+                padding: 30px 25px;
+            }
+
+            .card .amount {
+                font-size: 2.2rem;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .transaction-amount {
+                align-self: flex-end;
+                font-size: 1.3rem;
+            }
+
+            .btn {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Tabungan Pribadi</h1>
+            <p>Kelola keuangan Anda dengan gaya</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="showTab('transaction')">Transaksi</button>
+            <button class="tab" onclick="showTab('history')">Riwayat</button>
+            <button class="tab" onclick="showTab('goals')">Target</button>
+        </div>
+
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>Total Saldo</h3>
+                    <div class="amount" id="totalBalance">Rp 0</div>
+                </div>
+                <div class="card">
+                    <h3>Total Tabungan</h3>
+                    <div class="amount" id="totalIncome">Rp 0</div>
+                </div>
+                <div class="card">
+                    <h3>Total Penarikan</h3>
+                    <div class="amount" id="totalExpense">Rp 0</div>
+                </div>
+                <div class="card">
+                    <h3>Transaksi Bulan Ini</h3>
+                    <div class="amount" id="monthlyTransactions">0</div>
+                </div>
+            </div>
+
+            <h3>✨ Transaksi Terbaru</h3>
+            <div id="recentTransactions" class="transaction-list"></div>
+        </div>
+
+        <div id="transaction" class="tab-content">
+            <h3>🚀 Tambah Transaksi Baru</h3>
+            <div id="transactionAlert"></div>
+            
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Jenis Transaksi</label>
+                    <select id="transactionType" required>
+                        <option value="">Pilih jenis transaksi</option>
+                        <option value="income">💰 Menabung (+)</option>
+                        <option value="expense">💸 Penarikan (-)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="transactionAmount" required min="1" placeholder="Masukkan jumlah uang">
+                </div>
+
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="transactionCategory" required>
+                        <option value="">Pilih kategori</option>
+                        <option value="tabungan-rutin">🏦 Tabungan Rutin</option>
+                        <option value="tabungan-darurat">⚡ Tabungan Darurat</option>
+                        <option value="investasi">📈 Investasi</option>
+                        <option value="bonus">🎁 Bonus/THR</option>
+                        <option value="kebutuhan-mendesak">🆘 Kebutuhan Mendesak</option>
+                        <option value="lainnya">📝 Lainnya</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Keterangan</label>
+                    <textarea id="transactionNote" placeholder="Tambahkan catatan (opsional)" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+
+                <button type="submit" class="btn">💾 Simpan Transaksi</button>
+            </form>
+        </div>
+
+        <div id="history" class="tab-content">
+            <h3>📊 Riwayat Transaksi</h3>
+            
+            <div style="margin-bottom: 30px;">
+                <button class="btn" onclick="exportToCSV()">📥 Export CSV</button>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Hapus Semua Data</button>
+            </div>
+
+            <div class="form-group" style="max-width: 350px;">
+                <label>Filter Bulan</label>
+                <input type="month" id="filterMonth" onchange="filterTransactions()">
+            </div>
+
+            <div id="allTransactions" class="transaction-list"></div>
+        </div>
+
+        <div id="goals" class="tab-content">
+            <h3>🎯 Target Tabungan</h3>
+            <div id="goalAlert"></div>
+
+            <form id="goalForm" style="margin-bottom: 40px;">
+                <div class="form-group">
+                    <label>Nama Target</label>
+                    <input type="text" id="goalName" required placeholder="Contoh: Beli Motor, Liburan ke Bali">
+                </div>
+
+                <div class="form-group">
+                    <label>Target Jumlah (Rp)</label>
+                    <input type="number" id="goalAmount" required min="1" placeholder="Masukkan target jumlah">
+                </div>
+
+                <div class="form-group">
+                    <label>Target Tanggal</label>
+                    <input type="date" id="goalDate" required>
+                </div>
+
+                <button type="submit" class="btn">🎯 Tambah Target</button>
+            </form>
+
+            <div id="goalsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Storage object untuk menyimpan data (menggunakan localStorage sebagai fallback)
+        const AppStorage = {
+            transactions: [],
+            goals: [],
+            
+            init() {
+                this.loadFromStorage();
+            },
+            
+            loadFromStorage() {
+                try {
+                    const transactions = localStorage.getItem('savingsApp_transactions');
+                    const goals = localStorage.getItem('savingsApp_goals');
+                    
+                    this.transactions = transactions ? JSON.parse(transactions) : [];
+                    this.goals = goals ? JSON.parse(goals) : [];
+                } catch (e) {
+                    console.log('Storage not available, using memory storage');
+                    this.transactions = [];
+                    this.goals = [];
+                }
+            },
+            
+            saveToStorage() {
+                try {
+                    localStorage.setItem('savingsApp_transactions', JSON.stringify(this.transactions));
+                    localStorage.setItem('savingsApp_goals', JSON.stringify(this.goals));
+                } catch (e) {
+                    console.log('Cannot save to storage');
+                }
+            },
+            
+            addTransaction(transaction) {
+                transaction.id = Date.now();
+                transaction.timestamp = new Date().toISOString();
+                this.transactions.push(transaction);
+                this.saveToStorage();
+                return transaction;
+            },
+            
+            getTransactions() {
+                return [...this.transactions];
+            },
+            
+            addGoal(goal) {
+                goal.id = Date.now();
+                goal.createdAt = new Date().toISOString();
+                this.goals.push(goal);
+                this.saveToStorage();
+                return goal;
+            },
+            
+            getGoals() {
+                return [...this.goals];
+            },
+            
+            deleteGoal(id) {
+                this.goals = this.goals.filter(goal => goal.id !== id);
+                this.saveToStorage();
+            },
+            
+            clearAll() {
+                this.transactions = [];
+                this.goals = [];
+                this.saveToStorage();
+            }
+        };
+
+        // Tab functions
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Find and activate the clicked tab
+            const clickedTab = Array.from(tabs).find(tab => tab.textContent.toLowerCase().includes(tabName.toLowerCase()));
+            if (clickedTab) {
+                clickedTab.classList.add('active');
+            }
+
+            // Refresh data based on tab
+            switch(tabName) {
+                case 'dashboard':
+                    loadDashboard();
+                    loadRecentTransactions();
+                    break;
+                case 'history':
+                    loadAllTransactions();
+                    break;
+                case 'goals':
+                    loadGoals();
+                    break;
+            }
+        }
+
+        // UI functions
+        function loadDashboard() {
+            const transactions = AppStorage.getTransactions();
+            let totalBalance = 0;
+            let totalIncome = 0;
+            let totalExpense = 0;
+            let monthlyCount = 0;
+
+            const currentMonth = new Date().toISOString().substr(0, 7);
+
+            transactions.forEach(transaction => {
+                if (transaction.type === 'income') {
+                    totalIncome += transaction.amount;
+                    totalBalance += transaction.amount;
+                } else {
+                    totalExpense += transaction.amount;
+                    totalBalance -= transaction.amount;
+                }
+
+                if (transaction.date.substr(0, 7) === currentMonth) {
+                    monthlyCount++;
+                }
+            });
+
+            document.getElementById('totalBalance').textContent = formatCurrency(totalBalance);
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('totalExpense').textContent = formatCurrency(totalExpense);
+            document.getElementById('monthlyTransactions').textContent = monthlyCount;
+        }
+
+        function loadRecentTransactions() {
+            const transactions = AppStorage.getTransactions();
+            const recentTransactions = transactions
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            displayTransactions(recentTransactions, 'recentTransactions');
+        }
+
+        function loadAllTransactions() {
+            const transactions = AppStorage.getTransactions();
+            const sortedTransactions = transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            displayTransactions(sortedTransactions, 'allTransactions');
+        }
+
+        function displayTransactions(transactions, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="empty-state">✨ Belum ada transaksi<br><small>Mulai tambahkan transaksi pertama Anda!</small></div>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const item = document.createElement('div');
+                item.className = `transaction-item ${transaction.type}`;
+
+                const sign = transaction.type === 'income' ? '+' : '-';
+                const amountClass = transaction.type === 'income' ? 'positive' : 'negative';
+                const icon = transaction.type === 'income' ? '💰' : '💸';
+
+                item.innerHTML = `
+                    <div class="transaction-info">
+                        <h4>${icon} ${getCategoryName(transaction.category)}</h4>
+                        <p>${transaction.note || 'Tidak ada keterangan'}</p>
+                        <p><small>📅 ${formatDate(transaction.date)}</small></p>
+                    </div>
+                    <div class="transaction-amount ${amountClass}">
+                        ${sign}${formatCurrency(transaction.amount)}
+                    </div>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'tabungan-rutin': '🏦 Tabungan Rutin',
+                'tabungan-darurat': '⚡ Tabungan Darurat',
+                'investasi': '📈 Investasi',
+                'bonus': '🎁 Bonus/THR',
+                'kebutuhan-mendesak': '🆘 Kebutuhan Mendesak',
+                'lainnya': '📝 Lainnya'
+            };
+            return categories[category] || category;
+        }
+
+        function loadGoals() {
+            const goals = AppStorage.getGoals();
+            const transactions = AppStorage.getTransactions();
+            const totalBalance = transactions.reduce((sum, t) => {
+                return sum + (t.type === 'income' ? t.amount : -t.amount);
+            }, 0);
+
+            displayGoals(goals, totalBalance);
+        }
+
+        function displayGoals(goals, currentBalance) {
+            const container = document.getElementById('goalsList');
+            container.innerHTML = '';
+
+            if (goals.length === 0) {
+                container.innerHTML = '<div class="empty-state">🎯 Belum ada target tabungan<br><small>Buat target pertama Anda untuk mulai menabung dengan tujuan!</small></div>';
+                return;
+            }
+
+            goals.forEach(goal => {
+                const progress = Math.min((currentBalance / goal.targetAmount) * 100, 100);
+                const isCompleted = currentBalance >= goal.targetAmount;
+
+                const item = document.createElement('div');
+                item.className = 'goal-item';
+
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h4>🎯 ${goal.name}</h4>
+                        <button class="btn btn-danger" onclick="deleteGoal(${goal.id})" style="padding: 8px 15px; font-size: 12px;">🗑️ Hapus</button>
+                    </div>
+                    <p style="color: #b8b8ff;">Target: ${formatCurrency(goal.targetAmount)} | Deadline: 📅 ${formatDate(goal.targetDate)}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <p style="margin-top: 15px; color: #e0e0ff; font-weight: 600;">
+                        Progress: ${formatCurrency(currentBalance)} / ${formatCurrency(goal.targetAmount)} 
+                        (${progress.toFixed(1)}%)
+                        ${isCompleted ? ' ✅ <strong style="color: #00ff88;">TERCAPAI!</strong>' : ''}
+                    </p>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        function filterTransactions() {
+            const filterMonth = document.getElementById('filterMonth').value;
+            if (!filterMonth) {
+                loadAllTransactions();
+                return;
+            }
+
+            const transactions = AppStorage.getTransactions();
+            const filtered = transactions.filter(t => t.date.substr(0, 7) === filterMonth);
+            const sorted = filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            displayTransactions(sorted, 'allTransactions');
+        }
+
+        function exportToCSV() {
+            const transactions = AppStorage.getTransactions();
+            if (transactions.length === 0) {
+                alert('❌ Tidak ada data untuk diekspor!');
+                return;
+            }
+
+            const csvContent = [
+                ['Tanggal', 'Jenis', 'Kategori', 'Jumlah', 'Keterangan'],
+                ...transactions.map(t => [
+                    t.date,
+                    t.type === 'income' ? 'Menabung' : 'Penarikan',
+                    getCategoryName(t.category),
+                    t.amount,
+                    t.note || ''
+                ])
+            ].map(row => row.join(',')).join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `riwayat_tabungan_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert('✅ Data berhasil diekspor!');
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Apakah Anda yakin ingin menghapus SEMUA data?\n\nTindakan ini tidak dapat dibatalkan!')) {
+                AppStorage.clearAll();
+                alert('✅ Semua data berhasil dihapus!');
+                loadDashboard();
+                loadRecentTransactions();
+                loadAllTransactions();
+                loadGoals();
+            }
+        }
+
+        function deleteGoal(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus target ini?')) {
+                AppStorage.deleteGoal(id);
+                loadGoals();
+            }
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 4000);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize storage
+            AppStorage.init();
+            
+            // Set default date to today
+            document.getElementById('transactionDate').valueAsDate = new Date();
+            document.getElementById('filterMonth').value = new Date().toISOString().substr(0, 7);
+            
+            // Load initial data
+            loadDashboard();
+            loadRecentTransactions();
+
+            // Transaction form handler
+            document.getElementById('transactionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const transaction = {
+                    type: document.getElementById('transactionType').value,
+                    amount: parseFloat(document.getElementById('transactionAmount').value),
+                    category: document.getElementById('transactionCategory').value,
+                    note: document.getElementById('transactionNote').value.trim(),
+                    date: document.getElementById('transactionDate').value
+                };
+
+                AppStorage.addTransaction(transaction);
+                showAlert('transactionAlert', '✅ Transaksi berhasil disimpan!', 'success');
+                document.getElementById('transactionForm').reset();
+                document.getElementById('transactionDate').valueAsDate = new Date();
+                loadDashboard();
+                loadRecentTransactions();
+            });
+
+            // Goal form handler
+            document.getElementById('goalForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const targetAmountInput = document.getElementById('goalAmount').value;
+                const targetAmount = parseInt(targetAmountInput, 10);
+                
+                if (isNaN(targetAmount) || targetAmount <= 0) {
+                    showAlert('goalAlert', '❌ Target jumlah tidak valid! Masukkan angka yang benar.', 'error');
+                    return;
+                }
+
+                const goal = {
+                    name: document.getElementById('goalName').value.trim(),
+                    targetAmount: targetAmount,
+                    targetDate: document.getElementById('goalDate').value
+                };
+
+                AppStorage.addGoal(goal);
+                showAlert('goalAlert', '🎯 Target berhasil ditambahkan!', 'success');
+                document.getElementById('goalForm').reset();
+                loadGoals();
+            });
+        });
+    </script>
+</body>
+</html>
